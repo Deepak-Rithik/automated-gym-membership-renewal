@@ -1,0 +1,99 @@
+{
+  "name": "Gym Membership Renewal - Starter Blueprint",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "5 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "daily-schedule",
+      "name": "Schedule Trigger - Daily 09:05",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "content": "CONFIGURE: Add Google Sheets credentials and select your Members sheet. Read rows A:K. Keep real member data private.",
+        "height": 180,
+        "width": 300
+      },
+      "id": "sheets-instructions",
+      "name": "Google Sheets Setup Required",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [440, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst today = new Date(); today.setHours(0,0,0,0);\nreturn rows.filter(item => {\n  const expiry = new Date(item.json.Expiry);\n  if (isNaN(expiry.getTime())) return false;\n  expiry.setHours(0,0,0,0);\n  const days = Math.ceil((expiry - today) / 86400000);\n  item.json.daysToExpiry = days;\n  return days >= 0 && days <= 3;\n});"
+      },
+      "id": "filter-expiring",
+      "name": "Filter - Expiring in 3 Days or Fewer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "content": "CONFIGURE: Connect an official WhatsApp Business Platform/Cloud API node or HTTP Request node. Use an approved template and send only to members who consented. Store credentials in n8n Credentials.",
+        "height": 220,
+        "width": 330
+      },
+      "id": "whatsapp-placeholder",
+      "name": "WhatsApp Reminder - Configure Provider",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [800, 80]
+    },
+    {
+      "parameters": {
+        "content": "CONFIGURE: Add payment gateway checkout/link creation. Verify signed server-side payment webhooks before changing Paid or membership records. Never trust screenshots.",
+        "height": 220,
+        "width": 330
+      },
+      "id": "payment-placeholder",
+      "name": "Payment Link - Configure Gateway",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [800, 360]
+    },
+    {
+      "parameters": {
+        "content": "After successful reminder/payment workflow, update the corresponding row in Google Sheets. Map by unique Member ID (column A), not row position alone. Add an error branch and execution logging before enabling production.",
+        "height": 200,
+        "width": 330
+      },
+      "id": "update-placeholder",
+      "name": "Update Sheet - Configure Mapping",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1160, 220]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger - Daily 09:05": {
+      "main": [
+        [
+          {
+            "node": "Filter - Expiring in 3 Days or Fewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "1"
+}
